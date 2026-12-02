@@ -26,6 +26,7 @@ services:
     environment:
       DATABASE_URL: ${DATABASE_URL}
       REDIS_URL: ${REDIS_URL}
+      DERIBIT_API_URL: ${DERIBIT_API_URL}
       APP_ENV: ${APP_ENV}
       APP_NAME: ${APP_NAME}
       PORT: ${PORT:-8000}
@@ -35,6 +36,55 @@ services:
       - .:/app
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
     depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  redis:
+    image: redis:7-alpine
+    container_name: deribit-redis
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  celery-worker:
+    build: .
+    container_name: deribit-celery-worker
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: ${REDIS_URL}
+      DERIBIT_API_URL: ${DERIBIT_API_URL}
+      APP_ENV: ${APP_ENV}
+      APP_NAME: ${APP_NAME}
+    command: ["celery", "-A", "app.tasks.celery_app", "worker", "--loglevel=info", "--queues=prices"]
+    depends_on:
+      redis:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+
+  celery-beat:
+    build: .
+    container_name: deribit-celery-beat
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: ${REDIS_URL}
+      DERIBIT_API_URL: ${DERIBIT_API_URL}
+      APP_ENV: ${APP_ENV}
+      APP_NAME: ${APP_NAME}
+    command: ["celery", "-A", "app.tasks.celery_app", "beat", "--loglevel=info", "--schedule=/app/celerybeat-schedule"]
+    depends_on:
+      redis:
+        condition: service_healthy
       db:
         condition: service_healthy
 

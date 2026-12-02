@@ -23,3 +23,6 @@ class PricesService:
         if not prices:
             raise PriceDateNotFoundError(ticker, filter_date.isoformat())
         return prices
+
+    async def save_price(self, ticker: str, price: float, timestamp: int) -> None:
+        await self._repository.save_price(ticker, price, timestamp)

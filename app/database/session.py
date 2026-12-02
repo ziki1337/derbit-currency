@@ -12,6 +12,7 @@ engine = create_async_engine(
     settings.database_url,
     echo=True,
     future=True,
+    pool_pre_ping=True,
 )
 
 async_session_maker = async_sessionmaker(

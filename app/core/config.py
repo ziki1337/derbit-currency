@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://postgres:password@localhost:5432/deribit"
 
     redis_url: str = "redis://localhost:6379/0"
+    deribit_api_url: str = "https://www.deribit.com/api/v2"
 
     model_config = SettingsConfigDict(
         env_file=".env",

@@ -17,6 +17,9 @@ class PricesRepository(ABC):
     @abstractmethod
     async def find_by_ticker_and_date(self, ticker: str, filter_date: date) -> List[Price]: ...
 
+    @abstractmethod
+    async def save_price(self, ticker: str, price: float, timestamp: int) -> None: ...
+
 
 class SqlAlchemyPricesRepository(PricesRepository):
     def __init__(self, session: AsyncSession):
@@ -73,3 +76,8 @@ class SqlAlchemyPricesRepository(PricesRepository):
             )
             for row in rows
         ]
+
+    async def save_price(self, ticker: str, price: float, timestamp: int) -> None:
+        self._session.add(
+            PriceORM(ticker=ticker, price=price, timestamp=timestamp)
+        )
