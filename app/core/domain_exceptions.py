@@ -9,3 +9,9 @@ class PriceDateNotFoundError(Exception):
         self.ticker = ticker
         self.filter_date = filter_date
         super().__init__(f"Price data for ticker '{ticker}' on date '{filter_date}' not found")
+
+class DeribitApiError(Exception):
+    def __init__(self, ticker: str, message: str):
+        self.ticker = ticker
+        self.message = message
+        super().__init__(f"Deribit API error for ticker '{ticker}': {message}")

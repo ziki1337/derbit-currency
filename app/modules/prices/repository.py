@@ -4,6 +4,7 @@ from typing import List, Optional
 from sqlalchemy import select, cast, Date
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.price import Price as PriceORM
+from app.models.tracked_ticker import TrackedTicker
 from app.modules.prices.domain import Price
 
 
@@ -19,6 +20,9 @@ class PricesRepository(ABC):
 
     @abstractmethod
     async def save_price(self, ticker: str, price: float, timestamp: int) -> None: ...
+
+    @abstractmethod
+    async def get_active_tickers(self) -> List[str]: ...
 
 
 class SqlAlchemyPricesRepository(PricesRepository):
@@ -81,3 +85,9 @@ class SqlAlchemyPricesRepository(PricesRepository):
         self._session.add(
             PriceORM(ticker=ticker, price=price, timestamp=timestamp)
         )
+
+    async def get_active_tickers(self) -> List[str]:
+        result = await self._session.execute(
+            select(TrackedTicker.ticker).where(TrackedTicker.is_active == True)
+        )
+        return result.scalars().all()

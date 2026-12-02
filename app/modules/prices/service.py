@@ -26,3 +26,6 @@ class PricesService:
 
     async def save_price(self, ticker: str, price: float, timestamp: int) -> None:
         await self._repository.save_price(ticker, price, timestamp)
+
+    async def get_active_tickers(self) -> List[str]:
+        return await self._repository.get_active_tickers()
