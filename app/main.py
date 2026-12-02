@@ -1,9 +1,11 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
+from app.infrastructure.redis_cache import RedisCache
 from app.core.config import settings
 from app.database.session import engine, async_session_maker
 from app.database.base import Base
+import app.models
 from app.modules.health.controller import router as health_router
 from app.modules.prices.controller import router as prices_router
 from app.modules.prices.repository import SqlAlchemyPricesRepository
@@ -23,8 +25,9 @@ async def lifespan(app: FastAPI):
             session.add(TrackedTicker(ticker="eth_usd", is_active=True))
             await session.commit()
 
+    app.state.cache = RedisCache(settings.redis_url)
     yield
-    await engine.dispose()
+    await app.state.cache.close()
 
 
 app = FastAPI(
