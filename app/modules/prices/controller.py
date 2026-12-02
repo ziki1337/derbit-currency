@@ -67,12 +67,10 @@ async def get_last_price(
     key = cache_key("last", query.ticker)
     cached = await cache.get(key)
     if cached is not None:
-        print("Используем кэш")
         item = PriceItem(**cached["item"]) if cached.get("item") else None
         return PriceLastResponse(item=item)
 
     try:
-        print("Используем бдшку")
         price = await service.get_last(query.ticker)
     except PriceNotFoundError as exc:
         return JSONResponse(status_code=404, content={"error": str(exc)})
